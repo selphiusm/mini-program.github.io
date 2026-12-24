@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="水生生物学、生物化学、鱼类学、有机化学复习小程序">
+  <title>期末复习小程序</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <h1>期末复习小程序</h1>
+        <p>水生生物学 · 生物化学 · 鱼类学 · 有机化学</p>
+      </div>
+      <div class="stats" id="stats" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="filters" aria-label="题库筛选">
+      <div class="filter-row">
+        <span class="label">科目</span>
+        <div class="chips" id="subjectChips"></div>
+      </div>
+      <div class="filter-row">
+        <span class="label">题型</span>
+        <div class="chips" id="typeChips"></div>
+      </div>
+      <div class="filter-row small">
+        <label class="toggle"><input type="checkbox" id="shuffleToggle"> 随机顺序</label>
+        <label class="toggle"><input type="checkbox" id="wrongOnlyToggle"> 只练错题</label>
+        <button class="link-btn" id="resetBtn" type="button">重置进度</button>
+      </div>
+    </section>
+
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="meta-line" id="metaLine"></div>
+
+    <section class="card" id="quizCard" aria-live="polite"></section>
+
+    <footer class="foot">
+      题库在 <code>data/</code> 目录中，按文件末尾格式继续追加即可更新 · 双击 <code>index.html</code> 即可使用
+    </footer>
+  </main>
+
+  <noscript>请启用 JavaScript 后使用本程序。</noscript>
+
+  <!-- 题库数据：每个文件向 window.REVIEW_BANK 追加题目 -->
+  <script src="data/水生生物学.js" charset="utf-8"></script>
+  <script src="data/生物化学.js" charset="utf-8"></script>
+  <script src="data/鱼类学.js" charset="utf-8"></script>
+  <script src="data/有机化学.js" charset="utf-8"></script>
+  <script src="data/水生生物学-试题库.js" charset="utf-8"></script>
+  <script src="data/生物化学-例题.js" charset="utf-8"></script>
+  <script src="data/生物化学-作业.js" charset="utf-8"></script>
+  <script src="data/鱼类学-作业.js" charset="utf-8"></script>
+  <script src="data/有机化学-命名题.js" charset="utf-8"></script>
+  <script src="data/往年例题.js" charset="utf-8"></script>
+
+  <script src="assets/core.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
