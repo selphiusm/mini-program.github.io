@@ -435,6 +435,122 @@ textarea.answer-input { min-height: 118px; resize: vertical; }
   font-size: 11.5px;
 }
 
+/* 视图切换 & 全部题目 */
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.mode-tabs {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 14px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+}
+.mode-tab {
+  min-width: 112px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.mode-tab.active { background: var(--accent); color: #fff; }
+.mode-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.browse-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+.browse-search { flex: 1 1 240px; min-width: 0; }
+.browse-search input {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.browse-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 125, 99, .14); }
+.browse-meta { min-height: 18px; margin-bottom: 10px; font-size: 12.5px; color: var(--muted); }
+.browse-list { display: grid; gap: 12px; }
+.browse-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 2px 10px rgba(28, 52, 42, .04);
+  min-width: 0;
+}
+.browse-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.browse-index { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.browse-question {
+  margin: 4px 0 8px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.browse-options { display: grid; gap: 5px; margin: 6px 0 4px; }
+.browse-option { font-size: 14px; line-height: 1.65; display: flex; gap: 7px; align-items: baseline; }
+.browse-option .option-key { flex: 0 0 16px; }
+.browse-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px auto 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.browse-details {
+  margin-top: 6px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+.browse-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 13px;
+  padding: 2px 0;
+}
+.browse-answer { margin-top: 8px; font-size: 14px; line-height: 1.7; }
+.browse-answer .block-label { margin-top: 8px; }
+.browse-answer .block-label:first-child { margin-top: 0; }
+.browse-keywords { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.browse-keywords .kw { font-size: 12px; padding: 2px 9px; }
+.browse-more { margin-top: 16px; text-align: center; }
+.browse-empty { padding: 26px 12px; text-align: center; color: var(--muted); font-size: 14px; }
+
 /* 暗色模式 */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -479,9 +595,20 @@ textarea.answer-input { min-height: 118px; resize: vertical; }
   .wrap { padding: 16px 14px 48px; }
   .card { padding: 18px 16px 20px; border-radius: 18px; }
   .q-text { font-size: 17.5px; }
-  .filter-row { gap: 6px; }
-  .filter-row .label { flex-basis: 32px; font-size: 12.5px; }
-  .chip { padding: 4px 10px; font-size: 12.5px; }
+  .mode-tabs { width: 100%; }
+  .mode-tab { flex: 1; min-width: 0; min-height: 44px; }
+  .filter-row { flex-direction: column; align-items: stretch; gap: 4px; }
+  .filter-row .label { flex: none; padding-top: 0; font-size: 12.5px; }
+  .chips { width: 100%; }
+  .chip { min-height: 36px; padding: 5px 11px; font-size: 12.5px; }
+  .filter-row.small { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .link-btn { min-height: 36px; }
+  .answer-input, .browse-search input { font-size: 16px; }
+  .btn { min-height: 44px; }
+  .browse-tools { align-items: stretch; }
+  .browse-search { flex-basis: 100%; }
+  .browse-item { padding: 12px 13px 10px; border-radius: 14px; }
+  .browse-question { font-size: 15px; }
   .blank-input { width: 92px; }
   .brand h1 { font-size: 18px; }
 }

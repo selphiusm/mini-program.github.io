@@ -47,7 +47,12 @@
     sessionCorrect: 0,
     sessionTotal: 0,
     roundDone: false,
-    answered: false
+    answered: false,
+    mode: "practice",
+    browseLimit: 30,
+    browseSearch: "",
+    browseExpand: false,
+    browseFiltered: []
   };
 
   var progress = loadProgress();
@@ -133,7 +138,12 @@
     renderStats();
     renderMeta();
     renderProgress();
-    renderQuestion();
+    if (state.mode === "browse") {
+      state.browseLimit = 30;
+      renderBrowse();
+    } else {
+      renderQuestion();
+    }
   }
 
   // ---------- 渲染：筛选条 ----------
@@ -245,6 +255,162 @@
     var pct = total ? Math.round(((state.index + (state.answered ? 1 : 0)) / total) * 100) : 0;
     if (state.roundDone) pct = 100;
     bar.style.width = pct + "%";
+  }
+
+  // ---------- 全部题目 ----------
+  function searchText(q) {
+    var parts = [q.question, q.answer, q.explanation, q.chapter, q.type, q.subject];
+    if (q.options) parts = parts.concat(q.options);
+    if (q.accept) parts = parts.concat(q.accept);
+    (q.keywords || []).forEach(function (k) { parts = parts.concat(Array.isArray(k) ? k : [k]); });
+    (q.blanks || []).forEach(function (b) { parts = parts.concat(Array.isArray(b) ? b : [b]); });
+    if (q.unit) parts.push(q.unit);
+    return C.normalize(parts.filter(function (x) { return x != null; }).join(" "));
+  }
+
+  function addBrowseBlock(box, label, text) {
+    if (text == null || String(text).trim() === "") return;
+    var block = el("div", "answer-block");
+    block.appendChild(el("span", "block-label", label));
+    block.appendChild(el("p", "block-text", text));
+    box.appendChild(block);
+  }
+
+  function appendBrowseAnswer(box, q) {
+    if (q.type === "选择题" || q.type === "判断题") {
+      var idx = q.correct;
+      addBrowseBlock(box, "正确答案", (idx >= 0 ? String.fromCharCode(65 + idx) + ". " : "") + ((q.options && q.options[idx]) || ""));
+    } else if (q.type === "多选题") {
+      var idxs = Array.isArray(q.correct) ? q.correct : [];
+      addBrowseBlock(box, "正确答案", idxs.map(function (i) {
+        return String.fromCharCode(65 + i) + ". " + ((q.options && q.options[i]) || "");
+      }).join("；"));
+    } else if (q.type === "填空题") {
+      addBrowseBlock(box, "参考答案", q.answer || "");
+      if (q.blanks && q.blanks.length) {
+        addBrowseBlock(box, "各空可接受答案", q.blanks.map(function (b, i) {
+          return "第" + (i + 1) + "空：" + (Array.isArray(b) ? b.join(" / ") : b);
+        }).join("\n"));
+      }
+    } else if (q.type === "计算题") {
+      var ans = String(q.answer == null ? "" : q.answer);
+      if (q.unit) ans += " " + q.unit;
+      addBrowseBlock(box, "正确答案", ans);
+    } else if (q.type === "命名题") {
+      addBrowseBlock(box, "正确答案", q.answer || "");
+      if (q.accept && q.accept.length) addBrowseBlock(box, "其他可接受写法", q.accept.join(" / "));
+    } else {
+      addBrowseBlock(box, "参考答案", q.answer || "");
+    }
+    if (q.type === "名词解释" || q.type === "简答题") {
+      if (q.keywords && q.keywords.length) {
+        var kwBox = el("div", "browse-keywords");
+        kwBox.appendChild(el("span", "block-label", "关键词"));
+        q.keywords.forEach(function (k) {
+          kwBox.appendChild(el("span", "kw", Array.isArray(k) ? k.join(" / ") : String(k)));
+        });
+        box.appendChild(kwBox);
+      }
+    }
+    if (q.explanation) addBrowseBlock(box, "解析", q.explanation);
+  }
+
+  function browseItem(q, displayIndex) {
+    var item = el("article", "browse-item");
+    var head = el("div", "browse-item-head");
+    head.appendChild(el("span", "browse-index", "#" + displayIndex));
+    head.appendChild(el("span", "tag " + (TYPE_CLASS[q.type] || "tag-type"), q.type || ""));
+    if (q.subject) head.appendChild(el("span", "tag tag-subject", q.subject));
+    if (q.chapter) head.appendChild(el("span", "tag tag-chapter", q.chapter));
+    item.appendChild(head);
+    if (q.image) {
+      var img = el("img", "browse-image");
+      img.src = q.image;
+      img.alt = "题目图片";
+      img.loading = "lazy";
+      item.appendChild(img);
+    }
+    item.appendChild(el("div", "browse-question", q.question || ""));
+    if (q.options && (q.type === "选择题" || q.type === "多选题" || q.type === "判断题")) {
+      var optionBox = el("div", "browse-options");
+      q.options.forEach(function (opt, i) {
+        var row = el("div", "browse-option");
+        row.appendChild(el("span", "option-key", String.fromCharCode(65 + i)));
+        row.appendChild(el("span", "option-text", opt));
+        optionBox.appendChild(row);
+      });
+      item.appendChild(optionBox);
+    }
+    var details = el("details", "browse-details");
+    if (state.browseExpand) details.open = true;
+    details.appendChild(el("summary", null, "查看答案与解析"));
+    var answerBox = el("div", "browse-answer");
+    appendBrowseAnswer(answerBox, q);
+    details.appendChild(answerBox);
+    item.appendChild(details);
+    return item;
+  }
+
+  function appendBrowseChunk(start, end) {
+    var listEl = document.getElementById("browseList");
+    if (!listEl) return;
+    for (var i = start; i < end; i++) {
+      listEl.appendChild(browseItem(state.browseFiltered[i], i + 1));
+    }
+  }
+
+  function updateBrowseFooter() {
+    var meta = document.getElementById("browseMeta");
+    var more = document.getElementById("browseMore");
+    if (!meta) return;
+    var listEl = document.getElementById("browseList");
+    var shown = listEl ? listEl.querySelectorAll(".browse-item").length : 0;
+    var total = state.browseFiltered.length;
+    var parts = [];
+    if (state.subject !== "全部") parts.push(state.subject);
+    if (state.type !== "全部") parts.push(state.type);
+    if (state.wrongOnly) parts.push("仅错题");
+    if (state.browseSearch.trim()) parts.push("搜索：" + state.browseSearch.trim());
+    meta.textContent = (parts.length ? parts.join(" · ") + " ｜ " : "") + "共 " + total + " 题 · 已显示 " + shown;
+    if (more) {
+      more.hidden = shown >= total;
+      more.textContent = "加载更多（还有 " + (total - shown) + " 题）";
+    }
+  }
+
+  function renderBrowse() {
+    var listEl = document.getElementById("browseList");
+    if (!listEl) return;
+    var query = C.normalize(state.browseSearch || "");
+    var filtered = state.list.slice();
+    if (query) filtered = filtered.filter(function (q) { return searchText(q).indexOf(query) !== -1; });
+    state.browseFiltered = filtered;
+    listEl.innerHTML = "";
+    if (!filtered.length) {
+      listEl.appendChild(el("div", "browse-empty", "没有符合条件的题目。试试清空搜索或切换筛选。"));
+    } else {
+      appendBrowseChunk(0, Math.min(state.browseLimit, filtered.length));
+    }
+    updateBrowseFooter();
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    var isBrowse = mode === "browse";
+    var browseView = document.getElementById("browseView");
+    var quiz = document.getElementById("quizCard");
+    var progressEl = document.querySelector(".progress");
+    var meta = document.getElementById("metaLine");
+    if (browseView) browseView.hidden = !isBrowse;
+    if (quiz) quiz.hidden = isBrowse;
+    if (progressEl) progressEl.hidden = isBrowse;
+    if (meta) meta.hidden = isBrowse;
+    var pt = document.getElementById("practiceTab");
+    var bt = document.getElementById("browseTab");
+    if (pt) { pt.classList.toggle("active", !isBrowse); pt.setAttribute("aria-selected", String(!isBrowse)); }
+    if (bt) { bt.classList.toggle("active", isBrowse); bt.setAttribute("aria-selected", String(isBrowse)); }
+    if (isBrowse) renderBrowse(); else renderQuestion();
+    if (window.scrollTo) window.scrollTo(0, 0);
   }
 
   // ---------- 渲染：题目 ----------
@@ -626,6 +792,43 @@
     var shuffleToggle = document.getElementById("shuffleToggle");
     var wrongToggle = document.getElementById("wrongOnlyToggle");
     var resetBtn = document.getElementById("resetBtn");
+    var practiceTab = document.getElementById("practiceTab");
+    var browseTab = document.getElementById("browseTab");
+    var searchInput = document.getElementById("browseSearch");
+    var expandToggle = document.getElementById("browseExpand");
+    var moreBtn = document.getElementById("browseMore");
+    if (practiceTab) practiceTab.addEventListener("click", function () { setMode("practice"); });
+    if (browseTab) browseTab.addEventListener("click", function () { setMode("browse"); });
+    if (searchInput) {
+      var searchTimer = null;
+      searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          state.browseSearch = searchInput.value;
+          state.browseLimit = 30;
+          renderBrowse();
+        }, 120);
+      });
+    }
+    if (expandToggle) {
+      expandToggle.checked = state.browseExpand;
+      expandToggle.addEventListener("change", function () {
+        state.browseExpand = expandToggle.checked;
+        Array.prototype.forEach.call(document.querySelectorAll("#browseList details"), function (d) {
+          d.open = state.browseExpand;
+        });
+      });
+    }
+    if (moreBtn) {
+      moreBtn.addEventListener("click", function () {
+        if (!state.browseFiltered.length) return;
+        var listEl = document.getElementById("browseList");
+        var start = listEl ? listEl.querySelectorAll(".browse-item").length : 0;
+        var end = Math.min(start + 30, state.browseFiltered.length);
+        appendBrowseChunk(start, end);
+        updateBrowseFooter();
+      });
+    }
     if (shuffleToggle) {
       shuffleToggle.checked = state.shuffle;
       shuffleToggle.addEventListener("change", function () { state.shuffle = shuffleToggle.checked; rebuild(); });
@@ -643,6 +846,7 @@
       });
     }
     rebuild();
+    // 2026-12-24 清理：仅测试用的 #all / #browse 深链入口已删除，改由顶部“全部题目”标签切换。
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
