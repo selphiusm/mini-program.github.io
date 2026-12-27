@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="水生生物学、生物化学、鱼类学、有机化学复习小程序">
+  <meta name="dsh-design" content="web 1280x800">
+  <meta name="theme-color" content="#EEF1F4">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="期末复习">
+  <title>期末复习小程序</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="hmi">
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <h1>期末复习小程序</h1>
+      </div>
+      <div class="stats" id="stats" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="mode-tabs" role="tablist" aria-label="视图">
+      <button class="mode-tab active" id="practiceTab" type="button" role="tab" aria-selected="true">练习模式</button>
+      <button class="mode-tab" id="browseTab" type="button" role="tab" aria-selected="false">全部题目</button>
+    </nav>
+    <section class="filters panel" aria-label="题库筛选">
+      <div class="filter-row">
+        <span class="label">科目</span>
+        <div class="chips" id="subjectChips"></div>
+      </div>
+      <div class="filter-row">
+        <span class="label">题型</span>
+        <div class="chips" id="typeChips"></div>
+      </div>
+      <div class="filter-row small">
+        <label class="toggle"><input type="checkbox" id="shuffleToggle"><i></i><span>随机顺序</span></label>
+        <label class="toggle"><input type="checkbox" id="wrongOnlyToggle"><i></i><span>只练错题</span></label>
+        <button class="link-btn" id="resetBtn" type="button">重置进度</button>
+      </div>
+    </section>
+
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="meta-line" id="metaLine"></div>
+
+    <section class="card panel" id="quizCard" aria-live="polite"></section>
+
+    <section class="browse-view" id="browseView" hidden aria-live="polite">
+      <div class="browse-tools">
+        <label class="browse-search">
+          <span class="sr-only">搜索题目</span>
+          <input type="search" class="input" id="browseSearch" placeholder="搜索题目、答案、关键词…" autocomplete="off">
+        </label>
+        <label class="toggle"><input type="checkbox" id="browseExpand"><i></i><span>展开全部答案</span></label>
+      </div>
+      <div class="browse-meta" id="browseMeta"></div>
+      <div class="browse-list" id="browseList"></div>
+      <div class="browse-more"><button class="btn btn-ghost" id="browseMore" type="button">加载更多</button></div>
+    </section>
+  </main>
+
+  <div class="sheet-overlay" id="answerSheet" hidden>
+    <section class="sheet panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetTitle">答题卡</h2>
+          <p class="sheet-meta" id="sheetMeta"></p>
+        </div>
+        <button class="sheet-close" id="sheetClose" type="button" aria-label="关闭答题卡">×</button>
+      </div>
+      <div class="sheet-legend" aria-label="答题卡图例">
+        <span><i class="legend-dot current"></i>当前题</span>
+        <span><i class="legend-dot correct"></i>上次答对</span>
+        <span><i class="legend-dot wrong"></i>上次答错</span>
+        <span><i class="legend-dot blank"></i>未作答</span>
+      </div>
+      <div class="sheet-grid" id="sheetGrid"></div>
+    </section>
+  </div>
+
+  <noscript>请启用 JavaScript 后使用本程序。</noscript>
+
+  <!-- 题库数据：每个文件向 window.REVIEW_BANK 追加题目 -->
+  <script src="data/水生生物学.js" charset="utf-8"></script>
+  <script src="data/生物化学.js" charset="utf-8"></script>
+  <script src="data/鱼类学.js" charset="utf-8"></script>
+  <script src="data/有机化学.js" charset="utf-8"></script>
+  <script src="data/水生生物学-试题库.js" charset="utf-8"></script>
+  <script src="data/生物化学-例题.js" charset="utf-8"></script>
+  <script src="data/生物化学-作业.js" charset="utf-8"></script>
+  <script src="data/鱼类学-作业.js" charset="utf-8"></script>
+  <script src="data/鱼类学-题库.js" charset="utf-8"></script>
+  <script src="data/有机化学-命名题.js" charset="utf-8"></script>
+  <script src="data/有机化学-补充.js" charset="utf-8"></script>
+  <script src="data/往年例题.js" charset="utf-8"></script>
+
+  <script src="assets/core.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
