@@ -1,0 +1,256 @@
+/* 设计系统「玄钢 Anvil」的设计变量：工业 HMI 触摸屏、精密仪器仪表、能源集控中心、智能设备面板。
+   深锻钢炭底、精铣铝灰边线；翠绿 = 运行，冷青 = 控制，琥珀 = 预警，警示红 = 停机，四色只按语义用。
+   默认是控制室的深钢暗黑；<html data-theme="light"> 切到户外强光的浅色工业纸。
+   复制到设计目录，每屏 <link rel="stylesheet" href="tokens.css">，再 link components.css，给 <body> 加 class="hmi"。 */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 颜色：按角色定义（换主题只改这里）。注释里的对比度都是实算值 */
+  --color-bg: #0D1116;              /* 页面背景：深锻钢炭底 */
+  --color-surface: #151B22;         /* 仪器面板：卡片、键盘底、弹窗 */
+  --color-surface-2: #1C242D;       /* 浮起一层：表头、按键面、提示底 */
+  --color-surface-3: #232D38;       /* 按键悬停、分隔更明显的一层 */
+  --color-window: #090C10;          /* 凹槽仪器窗：读数、输入框、刻度槽 */
+  --color-text: #EDF2F7;            /* 正文 · 清晰高亮白（对 bg 16.8:1，对 surface 15.4:1） */
+  --color-muted: #94A3B8;           /* 工程次灰：标签、单位、时间（对 bg 7.4:1，对 surface-2 6.1:1，别再调暗） */
+  --color-dim: #64748B;             /* 只给非文字：控件边、刻度、图标底（对 bg 4.0:1，过 3:1 的控件边界线） */
+  --color-line: #2B3542;            /* 精铣铝灰细线：行间、卡片边（装饰分隔，不靠它辨认控件） */
+  --color-line-strong: #64748B;     /* 控件边：输入框、次级按键（对 surface 3.6:1） */
+  --color-edge-deep: #05070A;       /* 凹槽外沿：比背景更深的一道 */
+
+  --color-primary: #0EA5E9;         /* 主控制 · 精密冷青：启动键、选中、设定点、趋势线 */
+  --color-primary-hover: #38BDF8;   /* 悬停、更亮的一档 */
+  --color-primary-edge: #0B7FB5;    /* 主按键底边：压出厚度 */
+  --color-primary-soft: rgb(14 165 233 / 0.16);  /* 冷青浅底：选中的档位、提示条（浅字 6.3:1） */
+  --color-primary-ink: #06121B;     /* 冷青实底上的字（对 #0EA5E9 6.8:1） */
+  --color-primary-text: #38BDF8;    /* 深底上的冷青小字（对 surface 8.1:1，对 surface-2 7.3:1） */
+
+  --color-success: #22C55E;         /* 运行 · 工业翠绿：LED、柱条、图标、刻度 */
+  --color-success-fill: #22C55E;    /* 实底填充（LED、柱条、状态灯） */
+  --color-success-soft: rgb(34 197 94 / 0.16);   /* 浅底（翠绿字 5.8:1） */
+  --color-success-ink: #06121B;     /* 翠绿实底上的字（8.3:1） */
+  --color-success-text: #22C55E;    /* 深底上的翠绿小字（对 surface 7.6:1，对 surface-2 6.9:1） */
+
+  --color-warning: #F59E0B;         /* 预警 · 安全琥珀：预警、手动接管、待检；也是急停键的外圈 */
+  --color-warning-fill: #F59E0B;
+  --color-warning-edge: #B45309;    /* 琥珀按键的底边 */
+  --color-warning-soft: rgb(245 158 11 / 0.16);  /* 浅底（琥珀字 6.1:1） */
+  --color-warning-ink: #141008;     /* 琥珀实底上的字：一定是深色（8.8:1），不用白字 */
+  --color-warning-text: #F59E0B;    /* 深底上的琥珀小字（对 surface 8.1:1，对 surface-2 7.3:1） */
+
+  --color-danger: #EF4444;          /* 停机 · 警示红：故障灯、柱条红段、图标、粗线 */
+  --color-danger-fill: #EF4444;     /* 急停键面、故障灯 */
+  --color-danger-edge: #991B1B;     /* 急停键的侧壁和底边 */
+  --color-danger-glare: #F87171;    /* 急停键面高光 */
+  --color-danger-soft: rgb(239 68 68 / 0.16);    /* 浅底（亮红字 5.3:1） */
+  --color-danger-ink: #FFFFFF;      /* 警示红实底上的字：对 #EF4444 只有 3.76:1，只给 ≥ 19px 的粗体大字（急停键的 20px）和图标 */
+  --color-danger-text: #F87171;     /* 深底上的红字一律用它（对 surface 6.3:1，对 surface-3 5.0:1） */
+
+  --color-info: #0EA5E9;            /* 一般通知：和主控制同色，不另加第五种色相 */
+  --color-info-soft: rgb(14 165 233 / 0.16);
+  --color-focus: #38BDF8;           /* 焦点框：2px 冷青描边，离开元素 2px */
+  --color-inverse: #EDF2F7;         /* 反色底：轻提示 */
+  --color-inverse-ink: #0D1116;
+  --color-overlay: rgb(0 0 0 / 0.66);  /* 弹窗后面 */
+
+  /* 灯与刻度 */
+  --led-off: #161D25;               /* 灭掉的 LED、未点亮的柱段 */
+  --led-off-edge: rgb(255 255 255 / 0.07);
+  --led-glint: rgb(255 255 255 / 0.6);  /* 亮灯顶部的一点高光 */
+  --led-ring: rgb(0 0 0 / 0.55);        /* 亮灯外圈的暗环 */
+  --shade: rgb(0 0 0 / 0.24);           /* 亮灯、柱段底部压暗 */
+  --shade-deep: rgb(0 0 0 / 0.55);
+  --tick: rgb(148 163 184 / 0.45);  /* 细刻度 */
+  --tick-strong: #94A3B8;           /* 主刻度 */
+
+  /* 钢分九阶：中性色阶，给图表序列、占位、示意图用（换主题跟着反过来） */
+  --steel-1: #090C10;
+  --steel-2: #0D1116;
+  --steel-3: #151B22;
+  --steel-4: #1C242D;
+  --steel-5: #2B3542;
+  --steel-6: #70819A;
+  --steel-7: #94A3B8;
+  --steel-8: #CBD5E1;
+  --steel-9: #EDF2F7;
+
+  /* 机械感：全靠内阴影压出的凹凸，不用外投影做层次 */
+  --edge-hi: rgb(255 255 255 / 0.07);   /* 受光的顶边 */
+  --edge-lo: rgb(0 0 0 / 0.6);          /* 背光的底边 */
+  --edge-key-hi: rgb(255 255 255 / 0.26);  /* 实色按键顶边的高光 */
+  --hover-filter: brightness(1.12);     /* 按键悬停：暗色主题提亮 */
+  --brush: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);  /* 拉丝面板 */
+  --shadow-raise: inset 0 1px 0 var(--edge-hi), inset 0 -1px 0 var(--edge-lo);
+  --shadow-key: inset 0 1px 0 var(--edge-hi), inset 0 -2px 0 rgb(0 0 0 / 0.45), 0 1px 0 rgb(0 0 0 / 0.5);
+  --shadow-recess: inset 0 2px 5px rgb(0 0 0 / 0.6), inset 0 0 0 1px var(--edge-hi);
+  --shadow-press: inset 0 2px 5px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.6), 0 18px 40px -12px rgb(0 0 0 / 0.8);
+  --hazard: repeating-linear-gradient(135deg, #F59E0B 0 8px, #151B22 8px 16px);  /* 急停外圈的斜纹警示带 */
+}
+
+:root {
+  /* 字体：界面用系统黑体；读数用 DIN 形的窄体数字（系统自带，不联网）；代码、编号用等宽 */
+  --font-sans: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-num: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --numeric: tabular-nums;
+
+  /* 字号阶梯：界面 12 起（远看的最小字号），正文 14，标题到 32 */
+  --text-xs: 12px;    /* 单位角标、刻度、表头 */
+  --text-sm: 13px;    /* 标签、时间、说明 */
+  --text-md: 14px;    /* 界面正文 */
+  --text-lg: 16px;    /* 按键字、提示标题 */
+  --text-xl: 20px;    /* 卡片标题 */
+  --text-2xl: 24px;   /* 分区标题 */
+  --text-3xl: 32px;   /* 页面标题 */
+  --text-4xl: 44px;   /* 分区大标题 */
+  --text-5xl: 56px;   /* 首屏标题 */
+
+  /* 读数字号：等宽大数字，三米外也能读 */
+  --read-sm: 36px;
+  --read-md: 44px;
+  --read-lg: 56px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-none: 1;       /* 读数 */
+  --leading-tight: 1.2;    /* 标题 */
+  --leading-snug: 1.4;     /* 按键、表格 */
+  --leading-normal: 1.6;   /* 界面正文 */
+
+  --tracking-label: 0.1em; /* 全大写的小标签 */
+  --tracking-wide: 0.04em; /* 按键、标题 */
+  --tracking-num: 0.01em;  /* 数字 */
+
+  /* 间距：4px 起步，面板内边距 16，面板之间 24，分区之间 48 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* 线：1px 分行，2px 开分区，3px 给联锁故障这种最高级 */
+  --rule-thin: 1px;
+  --rule-mid: 2px;
+  --rule-thick: 3px;
+
+  /* 控件高：默认 48，关键执行键 56，急停 72；40 只给鼠标操作的非关键工具条 */
+  --control-sm: 40px;
+  --control: 48px;
+  --control-lg: 56px;
+  --control-xl: 72px;
+  --tap-gap: 12px;   /* 可点控件之间至少留这么多，防误触 */
+
+  /* 圆角：极小、硬朗。圆形只给灯和急停 */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-full: 999px;
+
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+
+  /* 动效：短、干脆，像按键的行程；闪烁只给未确认的故障灯 */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 80ms;
+  --dur: 160ms;
+  --dur-blink: 1000ms;
+
+  --z-bar: 10;
+  --z-toast: 60;
+  --z-dialog: 80;
+}
+
+/* 户外强光：浅色工业纸。深字、粗边、颜色压深，太阳底下也看得清。<html data-theme="light">（或给某一块加） */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #EEF1F4;              /* 页面背景：冷灰工业纸，不用纯白（少反光） */
+  --color-surface: #FAFBFC;         /* 仪器面板 */
+  --color-surface-2: #E2E7EC;       /* 浮起一层 */
+  --color-surface-3: #D6DDE4;
+  --color-window: #D9DFE6;          /* 凹槽仪器窗：比面板深一格 */
+  --color-text: #0D1116;            /* 正文（对 bg 16.7:1，对 window 14.1:1） */
+  --color-muted: #475569;           /* 工程次灰（对 bg 6.7:1，对 surface-2 6.1:1，对 window 5.6:1） */
+  --color-dim: #68788A;             /* 非文字：控件边、刻度（对 bg 4.0:1，对 window 3.4:1） */
+  --color-line: #C5CDD6;
+  --color-line-strong: #68788A;
+  --color-edge-deep: #AEB9C4;
+
+  --color-primary: #075985;         /* 冷青压深成钢青：文字、线、图标（对 bg 6.7:1，对 window 5.6:1） */
+  --color-primary-hover: #0369A1;   /* 悬停亮一档（对 bg 5.2:1） */
+  --color-primary-edge: #054C6B;
+  --color-primary-soft: rgb(7 89 135 / 0.12);   /* 浅底（钢青字 6.1:1） */
+  --color-primary-ink: #FFFFFF;     /* 钢青实底上的字（对 #075985 7.6:1） */
+  --color-primary-text: #075985;
+
+  --color-success: #166534;         /* 文字、线、图标（对 bg 6.3:1，对 surface-2 5.7:1） */
+  --color-success-fill: #16A34A;    /* LED、柱条用亮一档的绿 */
+  --color-success-soft: rgb(22 101 52 / 0.13);  /* 浅底（绿字 5.7:1） */
+  --color-success-ink: #06121B;     /* 绿实底上写深字（对 #16A34A 5.7:1），不写白字 */
+  --color-success-text: #166534;
+
+  --color-warning: #92400E;         /* 文字、线、图标（对 bg 6.3:1，对 surface-2 5.7:1） */
+  --color-warning-fill: #F59E0B;    /* LED、柱条、急停外圈还是亮琥珀 */
+  --color-warning-edge: #B45309;
+  --color-warning-soft: rgb(245 158 11 / 0.2);  /* 浅底（褐字 5.9:1） */
+  --color-warning-ink: #141008;     /* 琥珀实底上的字（8.8:1） */
+  --color-warning-text: #92400E;
+
+  --color-danger: #B91C1C;          /* 文字、线、图标（对 bg 5.7:1，对 surface-2 5.2:1，对 window 4.8:1） */
+  --color-danger-fill: #DC2626;     /* 急停键面、故障灯（白字对它 4.8:1） */
+  --color-danger-edge: #991B1B;
+  --color-danger-glare: #EF4444;
+  --color-danger-soft: rgb(220 38 38 / 0.12);   /* 浅底（红字 5.2:1） */
+  --color-danger-ink: #FFFFFF;      /* 红实底上的字（对 #DC2626 4.8:1） */
+  --color-danger-text: #B91C1C;
+
+  --color-info: #075985;
+  --color-info-soft: rgb(7 89 135 / 0.12);
+  --color-focus: #075985;
+  --color-inverse: #0D1116;
+  --color-inverse-ink: #EDF2F7;
+  --color-overlay: rgb(13 17 22 / 0.5);
+
+  --led-off: #C9D1DA;
+  --led-off-edge: rgb(13 17 22 / 0.18);
+  --led-glint: rgb(255 255 255 / 0.7);
+  --led-ring: rgb(13 17 22 / 0.4);
+  --shade: rgb(13 17 22 / 0.2);
+  --shade-deep: rgb(13 17 22 / 0.3);
+  --tick: rgb(71 85 105 / 0.4);
+  --tick-strong: #475569;
+
+  --steel-1: #FAFBFC;
+  --steel-2: #EEF1F4;
+  --steel-3: #E2E7EC;
+  --steel-4: #D9DFE6;
+  --steel-5: #C5CDD6;
+  --steel-6: #5B6B80;
+  --steel-7: #475569;
+  --steel-8: #1F2A37;
+  --steel-9: #0D1116;
+
+  --edge-hi: rgb(255 255 255 / 0.9);
+  --edge-lo: rgb(13 17 22 / 0.22);
+  --edge-key-hi: rgb(255 255 255 / 0.45);
+  --hover-filter: brightness(0.95);    /* 按键悬停：浅色主题压深 */
+  --brush: repeating-linear-gradient(90deg, rgb(13 17 22 / 0.04) 0 1px, transparent 1px 3px);
+  --shadow-raise: inset 0 1px 0 var(--edge-hi), inset 0 -1px 0 var(--edge-lo);
+  --shadow-key: inset 0 1px 0 var(--edge-hi), inset 0 -2px 0 rgb(13 17 22 / 0.16), 0 1px 0 rgb(13 17 22 / 0.2);
+  --shadow-recess: inset 0 2px 4px rgb(13 17 22 / 0.18), inset 0 0 0 1px rgb(13 17 22 / 0.08);
+  --shadow-press: inset 0 2px 4px rgb(13 17 22 / 0.22);
+  --shadow-pop: 0 1px 0 rgb(13 17 22 / 0.12), 0 18px 40px -12px rgb(13 17 22 / 0.35);
+  --hazard: repeating-linear-gradient(135deg, #F59E0B 0 8px, #0D1116 8px 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-blink: 0ms; }
+}

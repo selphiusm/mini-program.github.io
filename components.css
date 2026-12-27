@@ -1,0 +1,411 @@
+/* 玄钢 Anvil · 组件样式。给 <body class="hmi">；全部取 tokens.css 的变量，这里不写死颜色。
+   先 <link rel="stylesheet" href="tokens.css">，再 link 本文件。
+   命名：面板 .panel、凹槽仪器窗 .window、灯 .lamp、读数 .readout、遥测卡 .gauge、柱状表 .ledbar、
+        按键 .btn、急停 .estop、互锁切换器 .interlock、档位选择器 .selector、步进 .stepper、拨动开关 .toggle、
+        告警横幅 .banner、告警列表 .alarms、灯阵 .lampgrid、表格 .table、表单 .field、提示 .notice / .toast / .dialog。 */
+
+/* ── 0. 底子 ─────────────────────────────────────────────────────────────── */
+.hmi *,
+.hmi *::before,
+.hmi *::after { box-sizing: border-box; }
+
+.hmi {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--weight-regular) var(--text-md) / var(--leading-normal) var(--font-sans);
+  font-variant-numeric: var(--numeric);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 带 data-theme 的那一块自己铺上底色和字色：可以嵌在页面里做局部分区 */
+[data-theme] { background-color: var(--color-bg); color: var(--color-text); }
+
+.hmi ::selection { background: var(--color-primary); color: var(--color-primary-ink); }
+.hmi :where(a, button, input, select, textarea, label, summary):focus-visible { outline: var(--rule-mid) solid var(--color-focus); outline-offset: 2px; }
+.hmi :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.hmi :where(button) { cursor: pointer; }
+.hmi :where(button:disabled) { cursor: not-allowed; }
+.hmi :where(p, h1, h2, h3, h4, ul, ol, dl, dd) { margin: 0; }
+.hmi :where(ul, ol) { padding: 0; list-style: none; }
+
+.stack { display: grid; gap: var(--space-3); align-content: start; }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tap-gap); }
+.grow { flex: 1; }
+
+/* ── 1. 图标与文字 ───────────────────────────────────────────────────────── */
+.ico { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ico-sm { width: 16px; height: 16px; }
+.ico-lg { width: 28px; height: 28px; }
+
+.label { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--weight-semibold) var(--text-xs) / 1.3 var(--font-sans); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); }
+.num { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: var(--numeric); letter-spacing: var(--tracking-num); }
+.mono { font-family: var(--font-mono); font-size: 0.92em; }
+.unit { font: var(--weight-semibold) var(--text-xs) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); color: var(--color-muted); white-space: nowrap; }
+.muted { color: var(--color-muted); }
+
+.h1 { font: var(--weight-bold) var(--text-3xl) / var(--leading-tight) var(--font-sans); letter-spacing: var(--tracking-wide); }
+.h2 { font: var(--weight-bold) var(--text-2xl) / var(--leading-tight) var(--font-sans); letter-spacing: var(--tracking-wide); }
+.h3 { font: var(--weight-semibold) var(--text-xl) / var(--leading-tight) var(--font-sans); letter-spacing: var(--tracking-wide); }
+
+.kv { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.kv > div { display: grid; gap: 2px; }
+.kv dt { font: var(--weight-medium) var(--text-xs) / 1.3 var(--font-sans); letter-spacing: var(--tracking-wide); color: var(--color-muted); }
+.kv dd { font: var(--weight-semibold) var(--text-md) / 1.3 var(--font-sans); font-variant-numeric: var(--numeric); }
+
+/* ── 2. 面板、凹槽仪器窗、拉丝面板、螺丝 ──────────────────────────────────── */
+.panel { position: relative; border: var(--rule-thin) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-raise); }
+.panel-head { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-4); border-bottom: var(--rule-thin) solid var(--color-line); }
+.panel-title { font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-sans); letter-spacing: var(--tracking-wide); }
+.panel-body { padding: var(--space-4); }
+.panel-body-flush { padding: 0; }
+.panel-foot { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: var(--rule-thin) solid var(--color-line); }
+.panel.is-danger { border-color: var(--color-danger-fill); }
+
+/* 凹槽仪器窗：读数、输入框、刻度槽都嵌在里面 */
+.window { border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); }
+
+/* 拉丝面板：更厚的外框，四角上螺丝，给整台设备画面用 */
+.bezel { position: relative; padding: var(--space-3); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-md); background-color: var(--color-surface-2); background-image: var(--brush); box-shadow: var(--shadow-raise), 0 2px 0 var(--shade-deep); }
+
+.screw { position: absolute; width: 12px; height: 12px; border-radius: var(--radius-full); background: radial-gradient(circle at 38% 34%, var(--color-dim), var(--color-surface-3) 48%, var(--color-bg) 100%); box-shadow: inset 0 0 0 1px var(--color-edge-deep), 0 1px 0 var(--edge-hi); }
+.screw::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 2px; margin: -1px 0 0 -3.5px; border-radius: 1px; background: var(--color-bg); transform: rotate(35deg); }
+.screw-tl { top: 5px; left: 5px; }
+.screw-tr { top: 5px; right: 5px; }
+.screw-bl { bottom: 5px; left: 5px; }
+.screw-br { bottom: 5px; right: 5px; }
+
+/* 刻度尺：一条细密刻度，上面叠主刻度 */
+.ticks { height: 10px; background: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 5%), repeating-linear-gradient(90deg, var(--tick-strong) 0 1px, transparent 1px 25%); }
+
+/* ── 3. 状态灯：圆点 LED + 文字，永远和文字一起出现 ───────────────────────── */
+.lamp { --led: var(--color-success-fill); display: inline-flex; align-items: center; gap: var(--space-2); font: var(--weight-medium) var(--text-sm) / 1.2 var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.lamp::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--led-off); box-shadow: inset 0 0 0 1px var(--led-off-edge), inset 0 1px 1px var(--shade-deep); }
+.lamp.is-on::before { background: radial-gradient(circle at 50% 30%, var(--led-glint) 0 1px, transparent 1.8px), var(--led); box-shadow: 0 0 0 1px var(--led-ring), 0 0 6px color-mix(in srgb, var(--led) 42%, transparent); }
+.lamp.is-run, .lamp.is-ok { --led: var(--color-success-fill); }
+.lamp.is-ctrl { --led: var(--color-primary); }
+.lamp.is-warn { --led: var(--color-warning-fill); }
+.lamp.is-danger { --led: var(--color-danger-fill); }
+.lamp.is-idle::before { background: var(--color-dim); box-shadow: 0 0 0 1px var(--led-ring); }
+.lamp.is-off { color: var(--color-muted); }
+.lamp.is-off::before { background: transparent; box-shadow: inset 0 0 0 1px var(--color-dim); }
+.lamp-sm::before { width: 8px; height: 8px; }
+.lamp-lg::before { width: 14px; height: 14px; }
+.lamp-xl::before { width: 22px; height: 22px; }
+/* 只有未确认的故障灯闪 */
+.lamp.is-blink::before { animation: lamp-blink var(--dur-blink) linear infinite; }
+@keyframes lamp-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.22; } }
+
+/* ── 4. 读数：等宽大数字 + 单位角标 ───────────────────────────────────────── */
+.readout { display: flex; align-items: flex-start; gap: var(--space-1); font: var(--weight-bold) var(--read-md) / var(--leading-none) var(--font-num); font-variant-numeric: var(--numeric); letter-spacing: var(--tracking-num); color: var(--color-text); white-space: nowrap; }
+.readout > .unit { margin-top: 0.08em; }
+.readout-sm { font-size: var(--read-sm); }
+.readout-lg { font-size: var(--read-lg); }
+.readout.is-ok { color: var(--color-success-text); }
+.readout.is-warn { color: var(--color-warning-text); }
+.readout.is-danger { color: var(--color-danger-text); }
+.readout.is-ctrl { color: var(--color-primary-text); }
+.readout small { align-self: flex-end; margin-bottom: 0.06em; font-size: 0.5em; }
+
+/* 读数嵌进凹槽里 */
+.slot { display: inline-flex; flex-direction: column; gap: var(--space-2); min-width: 168px; padding: var(--space-3) var(--space-4); }
+
+/* ── 5. 遥测读数卡：当前值、设定点、安全区间条、趋势线 ─────────────────────── */
+.gauge { display: grid; gap: var(--space-3); padding: var(--space-4); border: var(--rule-thin) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-raise); }
+.gauge.is-warn { border-color: var(--color-warning-fill); }
+.gauge.is-danger { border-color: var(--color-danger-fill); }
+.gauge-head { display: flex; align-items: center; gap: var(--space-3); }
+.gauge-head > .lamp { margin-left: auto; }
+.gauge-title { font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-sans); }
+.gauge-code { font: var(--weight-medium) var(--text-xs) / 1.3 var(--font-mono); color: var(--color-muted); }
+.gauge-value { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.gauge-set { display: flex; gap: var(--space-4); text-align: right; }
+.gauge-set dt { font: var(--weight-medium) var(--text-xs) / 1.3 var(--font-sans); color: var(--color-muted); }
+.gauge-set dd { font: var(--weight-bold) var(--text-lg) / 1.2 var(--font-num); font-variant-numeric: var(--numeric); }
+
+/* 安全区间条：绿带 = 安全区间，青线 = 设定点，白箭头 = 当前值；刻度 10 格一格 */
+.range { --lo: 20%; --hi: 80%; --sp: 60%; --v: 65%; position: relative; height: 14px; margin-top: 13px; border: var(--rule-thin) solid var(--color-line); border-radius: var(--radius-sm); background-color: var(--color-window); background-image: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, var(--tick-strong) 0 1px, transparent 1px 50%); box-shadow: var(--shadow-recess); }
+.range > i { position: absolute; top: 3px; bottom: 3px; left: var(--lo); width: calc(var(--hi) - var(--lo)); background: color-mix(in srgb, var(--color-success-fill) 24%, transparent); border-inline: var(--rule-thin) solid var(--color-success-fill); box-shadow: inset 0 var(--rule-thin) 0 color-mix(in srgb, var(--color-success-fill) 60%, transparent), inset 0 calc(var(--rule-thin) * -1) 0 color-mix(in srgb, var(--color-success-fill) 60%, transparent); }
+.range > b { position: absolute; top: -4px; bottom: -4px; left: var(--sp); width: var(--rule-mid); margin-left: -1px; background: var(--color-primary); box-shadow: 0 0 0 1px var(--color-bg); }
+.range > em { position: absolute; top: -10px; left: var(--v); width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top: 7px solid var(--color-text); filter: drop-shadow(0 1px 0 var(--shade-deep)); }
+.is-warn .range > em { border-top-color: var(--color-warning-fill); }
+.is-danger .range > em { border-top-color: var(--color-danger-fill); }
+.range-scale { display: flex; justify-content: space-between; margin-top: 5px; font: var(--weight-medium) var(--text-xs) / 1 var(--font-mono); color: var(--color-muted); }
+
+/* 趋势微折线：虚线是高限，面积是近 30 分钟 */
+.spark { display: block; width: 100%; height: 44px; }
+.spark-line { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-area { fill: var(--color-primary-soft); }
+.spark-limit { stroke: var(--color-warning-fill); stroke-width: 1; stroke-dasharray: 4 3; }
+.gauge-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding-top: var(--space-3); border-top: var(--rule-thin) solid var(--color-line); }
+.gauge-foot dt { font: var(--weight-medium) var(--text-xs) / 1.3 var(--font-sans); color: var(--color-muted); }
+.gauge-foot dd { display: flex; align-items: baseline; gap: 3px; font: var(--weight-bold) var(--text-md) / 1.3 var(--font-num); font-variant-numeric: var(--numeric); }
+.gauge-foot .up { color: var(--color-warning-text); }
+.gauge-foot .down { color: var(--color-primary-text); }
+.gauge-foot .up-warn { color: var(--color-danger-text); }
+.gauge-foot .flat { color: var(--color-muted); }
+
+/* ── 6. 分段 LED 柱状刻度表：绿 → 琥珀 → 红三段阈值 ───────────────────────── */
+.ledbar { --gap: 3px; display: flex; gap: var(--gap); height: 26px; padding: 3px; border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); }
+.ledbar > i { flex: 1 1 0; min-width: 0; border-radius: 1px; background: var(--led-off); box-shadow: inset 0 0 0 1px var(--led-off-edge); }
+.ledbar > i.on { background: var(--color-success-fill); box-shadow: inset 0 -3px 0 var(--shade), 0 0 6px color-mix(in srgb, var(--color-success-fill) 30%, transparent); }
+.ledbar > i.on.warn { background: var(--color-warning-fill); box-shadow: inset 0 -3px 0 var(--shade), 0 0 6px color-mix(in srgb, var(--color-warning-fill) 30%, transparent); }
+.ledbar > i.on.danger { background: var(--color-danger-fill); box-shadow: inset 0 -3px 0 var(--shade), 0 0 6px color-mix(in srgb, var(--color-danger-fill) 30%, transparent); }
+.ledbar.thin { --gap: 2px; height: 14px; padding: 2px; }
+.ledbar-v { flex-direction: column-reverse; width: 30px; height: auto; min-height: 120px; }
+.ledbar-v > i { flex: 1 1 0; min-height: 5px; }
+.ledbar-scale { display: flex; justify-content: space-between; margin-top: 6px; font: var(--weight-medium) var(--text-xs) / 1 var(--font-mono); color: var(--color-muted); }
+
+/* ── 7. 徽章：浅底 + 同色深字，小字也够 4.5:1 ────────────────────────────── */
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 var(--space-2); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface-2); font: var(--weight-semibold) var(--text-xs) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); white-space: nowrap; }
+.badge-ok { border-color: var(--color-success-fill); background: var(--color-success-soft); color: var(--color-success-text); }
+.badge-warn { border-color: var(--color-warning-fill); background: var(--color-warning-soft); color: var(--color-warning-text); }
+.badge-danger { border-color: var(--color-danger-fill); background: var(--color-danger-soft); color: var(--color-danger-text); }
+.badge-ctrl { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-text); }
+/* 实底徽章只有琥珀一种（黑字 8.8:1），标「手动接管」这类要一眼看到的状态 */
+.badge-solid { border-color: var(--color-warning-edge); background: var(--color-warning-fill); color: var(--color-warning-ink); }
+
+/* ── 8. 按键：默认是钢键，启动是冷青，急停自带斜纹外圈 ────────────────────── */
+.btn { --h: var(--control); --bg: linear-gradient(180deg, var(--color-surface-3), var(--color-surface-2)); --ink: var(--color-text); --edge: var(--color-line-strong); --shadow: var(--shadow-key); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--h); min-width: var(--h); padding: 0 var(--space-5); border: var(--rule-thin) solid var(--edge); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: var(--weight-semibold) var(--text-lg) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); white-space: nowrap; text-decoration: none; box-shadow: var(--shadow); user-select: none; transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), filter var(--dur) var(--ease); }
+.btn:hover { filter: var(--hover-filter); }
+.btn:active { transform: translateY(1px); box-shadow: var(--shadow-press); filter: none; }
+.btn:disabled, .btn[aria-disabled="true"] { --bg: var(--color-surface-2); --ink: var(--color-muted); --edge: var(--color-line); --shadow: none; filter: none; cursor: not-allowed; transform: none; }
+.btn-lg { --h: var(--control-lg); padding: 0 var(--space-6); }
+.btn-sm { --h: var(--control-sm); padding: 0 var(--space-4); font-size: var(--text-md); }
+.btn-icon { padding: 0; }
+.btn-block { width: 100%; }
+
+/* 启动：冷青实底、深字，底边 3px 压出厚度，按下去走完这段行程 */
+.btn-start { --bg: var(--color-primary); --ink: var(--color-primary-ink); --edge: var(--color-primary-edge); --shadow: inset 0 1px 0 var(--edge-key-hi), 0 3px 0 var(--color-primary-edge), 0 4px 0 var(--shade-deep); }
+.btn-start:hover { --bg: var(--color-primary-hover); }
+.btn-start:active { transform: translateY(3px); --shadow: var(--shadow-press); }
+.btn-start[aria-pressed="true"] { --bg: var(--color-primary-hover); --shadow: inset 0 0 0 2px var(--color-primary-ink), var(--shadow-press); }
+
+/* 琥珀键：手动接管、过旁路这类要停下来看一眼的操作 */
+.btn-warn { --bg: var(--color-warning-fill); --ink: var(--color-warning-ink); --edge: var(--color-warning-edge); --shadow: inset 0 1px 0 var(--edge-key-hi), 0 3px 0 var(--color-warning-edge), 0 4px 0 var(--shade-deep); }
+.btn-warn:active { transform: translateY(3px); --shadow: var(--shadow-press); }
+
+/* 危险描边键：只用在确认框里 */
+.btn-danger { --bg: var(--color-danger-soft); --ink: var(--color-danger-text); --edge: var(--color-danger-fill); }
+.btn-ghost { --bg: transparent; --ink: var(--color-muted); --edge: transparent; --shadow: none; }
+.btn-ghost:hover { --bg: var(--color-surface-2); --ink: var(--color-text); filter: none; }
+
+/* 键上的小指示灯：保持、启动这类带自锁的键用 aria-pressed="true" 点亮 */
+.btn-led { flex: none; width: 8px; height: 8px; border-radius: 1px; background: var(--led-off); box-shadow: inset 0 0 0 1px var(--led-off-edge); }
+.btn[aria-pressed="true"] .btn-led { background: var(--color-success-fill); box-shadow: 0 0 6px color-mix(in srgb, var(--color-success-fill) 55%, transparent); }
+
+/* 急停：红色蘑菇头坐在斜纹警示圈里。72px，一拳能按到；按下去整个陷进去。
+   键面白字对警示红只有 3.76:1，所以字是 20px 粗体（算 WCAG 大字，只要 3:1），别的红底上不写白字 */
+.estop > .ico { width: 22px; height: 22px; }
+.estop-unit { display: inline-grid; justify-items: center; gap: var(--space-2); }
+.estop-wrap { display: grid; place-items: center; width: 104px; height: 104px; border-radius: var(--radius-full); background: var(--hazard); box-shadow: var(--shadow-raise), 0 0 0 var(--rule-thin) var(--color-edge-deep); }
+.estop { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: var(--control-xl); height: var(--control-xl); padding: 0; border: var(--rule-mid) solid var(--color-danger-edge); border-radius: var(--radius-full); background: radial-gradient(circle at 50% 30%, var(--color-danger-glare) 0, var(--color-danger-fill) 46%, var(--color-danger-edge) 100%); color: var(--color-danger-ink); font: var(--weight-bold) var(--text-xl) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); box-shadow: 0 5px 0 var(--color-danger-edge), 0 6px 0 var(--shade-deep), inset 0 2px 0 var(--edge-key-hi); transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), filter var(--dur) var(--ease); }
+.estop:hover { filter: saturate(1.2) brightness(1.06); }
+.estop:active { transform: translateY(5px); box-shadow: var(--shadow-press); filter: none; }
+.estop-label { font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); }
+
+/* ── 9. 互锁切换器（两个状态只能开一个）和档位选择器 ──────────────────────── */
+.interlock { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(96px, 1fr); gap: 3px; padding: 3px; border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); }
+.interlock > input, .selector > input, .toggle > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.interlock > label { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-4); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-sm); background: linear-gradient(180deg, var(--color-surface-3), var(--color-surface-2)); box-shadow: var(--shadow-key); color: var(--color-text); font: var(--weight-semibold) var(--text-lg) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); cursor: pointer; user-select: none; }
+.interlock > label::before, .selector > label::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 1px; background: var(--led-off); box-shadow: inset 0 0 0 1px var(--led-off-edge); }
+.interlock > input:checked + label { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-text); box-shadow: var(--shadow-press); }
+.interlock > input:checked + label::before { background: var(--color-primary); box-shadow: 0 0 6px color-mix(in srgb, var(--color-primary) 60%, transparent); }
+/* 第二档是「手动」：亮琥珀，提醒现在是人接管 */
+.interlock > label.is-manual { color: var(--color-warning-text); }
+.interlock > input:checked + label.is-manual { border-color: var(--color-warning-fill); background: var(--color-warning-soft); color: var(--color-warning-text); }
+.interlock > input:checked + label.is-manual::before { background: var(--color-warning-fill); box-shadow: 0 0 6px color-mix(in srgb, var(--color-warning-fill) 60%, transparent); }
+.interlock > input:focus-visible + label, .selector > input:focus-visible + label { outline: var(--rule-mid) solid var(--color-focus); outline-offset: 2px; }
+
+.selector { position: relative; display: inline-flex; gap: var(--space-2); padding: var(--space-1); border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); }
+.selector > label { position: relative; display: grid; justify-items: center; gap: var(--space-1); min-width: 84px; padding: var(--space-2) var(--space-3); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-sm); background: linear-gradient(180deg, var(--color-surface-3), var(--color-surface-2)); box-shadow: var(--shadow-key); color: var(--color-text); font: var(--weight-semibold) var(--text-md) / 1.2 var(--font-sans); text-align: center; cursor: pointer; user-select: none; }
+.selector > label::before { position: absolute; left: -6px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: var(--radius-full); background: var(--color-dim); box-shadow: none; }
+.selector > input:first-child + label::before { display: none; }
+.selector > input:checked + label { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-text); box-shadow: var(--shadow-press), inset 0 -3px 0 var(--color-primary); }
+
+/* ── 10. 步进微调器、拨动开关 ─────────────────────────────────────────────── */
+.stepper { display: inline-flex; align-items: stretch; height: var(--control); }
+.stepper > .btn { border-radius: 0; }
+.stepper > .btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.stepper > .btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-left: 3px; }
+.stepper-val { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 128px; padding: 0 var(--space-3); margin-left: 3px; border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); font: var(--weight-bold) var(--text-xl) / 1 var(--font-num); font-variant-numeric: var(--numeric); color: var(--color-text); }
+.stepper-val > .unit { align-self: flex-start; margin-top: 6px; }
+.stepper.is-warn .stepper-val { color: var(--color-warning-text); }
+
+.toggle { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-sm); cursor: pointer; user-select: none; }
+.toggle > i { position: relative; flex: none; width: 52px; height: 28px; border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); transition: background-color var(--dur) var(--ease); }
+.toggle > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border: var(--rule-thin) solid var(--color-line-strong); border-radius: 1px; background: linear-gradient(180deg, var(--color-surface-3), var(--color-surface-2)); box-shadow: 0 1px 0 var(--shade-deep); transition: transform var(--dur) var(--ease); }
+.toggle > input:checked + i { background-color: var(--color-primary); }
+.toggle > input:checked + i::after { transform: translateX(24px); }
+.toggle > input:focus-visible + i { outline: var(--rule-mid) solid var(--color-focus); outline-offset: 2px; }
+.toggle > span { font: var(--weight-medium) var(--text-md) / 1.3 var(--font-sans); }
+
+/* ── 11. 告警：顶置横幅 + 联锁告警列表 ─────────────────────────────────────── */
+.banner { --sev: var(--color-danger-fill); --sev-text: var(--color-danger-text); --sev-soft: var(--color-danger-soft); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: var(--rule-thin) solid var(--sev); border-left-width: var(--rule-thick); border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-raise); }
+.banner-warn { --sev: var(--color-warning-fill); --sev-text: var(--color-warning-text); --sev-soft: var(--color-warning-soft); }
+.banner-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--sev); color: var(--color-surface); }
+.banner-warn .banner-icon { color: var(--color-warning-ink); }
+.banner-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.banner-code { font: var(--weight-bold) var(--text-md) / 1 var(--font-mono); color: var(--sev-text); }
+.banner-title { font: var(--weight-semibold) var(--text-lg) / 1.3 var(--font-sans); }
+.banner-meta { margin-top: 2px; font: var(--weight-medium) var(--text-sm) / 1.4 var(--font-mono); color: var(--color-muted); }
+.banner-actions { display: flex; gap: var(--space-2); }
+.banner .badge-danger, .banner .badge-warn { background: var(--sev-soft); color: var(--sev-text); }
+
+.alarms { display: grid; }
+.alarm { --sev: var(--color-dim); display: grid; grid-template-columns: 20px 80px 76px 72px 80px minmax(0, 1fr) 72px auto; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); border-bottom: var(--rule-thin) solid var(--color-line); background: var(--color-surface); box-shadow: inset var(--rule-thick) 0 0 var(--sev); transition: background-color var(--dur) var(--ease); }
+.alarm:last-child { border-bottom: 0; }
+.alarm:hover { background-color: var(--color-surface-2); }
+.alarm-crit { --sev: var(--color-danger-fill); }
+.alarm-warn { --sev: var(--color-warning-fill); }
+.alarm-info { --sev: var(--color-primary); }
+.alarm-code { font: var(--weight-bold) var(--text-sm) / 1 var(--font-mono); }
+.alarm-crit .alarm-code { color: var(--color-danger-text); }
+.alarm-warn .alarm-code { color: var(--color-warning-text); }
+.alarm-info .alarm-code { color: var(--color-primary-text); }
+.alarm-time, .alarm-ch { font: var(--weight-medium) var(--text-sm) / 1.3 var(--font-mono); font-variant-numeric: var(--numeric); color: var(--color-muted); white-space: nowrap; }
+.alarm-text { font: var(--weight-medium) var(--text-md) / 1.4 var(--font-sans); }
+.alarm-state { font: var(--weight-medium) var(--text-sm) / 1.3 var(--font-sans); color: var(--color-danger-text); white-space: nowrap; }
+/* 已确认：灯常亮、文字退成次灰；已复位：整行退掉 */
+.alarm.is-ack .alarm-state { color: var(--color-muted); }
+.alarm.is-ack .alarm-text { color: var(--color-muted); font-weight: var(--weight-regular); }
+.alarm.is-cleared .alarm-text, .alarm.is-cleared .alarm-code { color: var(--color-muted); font-weight: var(--weight-regular); }
+.alarm-head { display: flex; align-items: center; gap: var(--space-3); min-height: 40px; padding: 0 var(--space-4); border-bottom: var(--rule-mid) solid var(--color-line-strong); background: var(--color-surface-2); font: var(--weight-semibold) var(--text-xs) / 1.3 var(--font-sans); letter-spacing: var(--tracking-label); color: var(--color-muted); }
+
+/* ── 12. 设备状态灯阵：一格一台设备，灯 + 名称 + 读数 ─────────────────────── */
+.lampgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rule-thin); border: var(--rule-thin) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-line); overflow: hidden; }
+.lampcell { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--color-surface); }
+.lampcell-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lampcell-code { font: var(--weight-medium) var(--text-xs) / 1 var(--font-mono); color: var(--color-muted); }
+.lampcell-name { font: var(--weight-semibold) var(--text-md) / 1.3 var(--font-sans); }
+.lampcell-reading { display: flex; align-items: baseline; gap: 6px; font: var(--weight-bold) 20px / 1 var(--font-num); font-variant-numeric: var(--numeric); }
+/* 带底色的格子：浅色叠在面板色上（不透明），保证上面的字还是 5:1 以上 */
+.lampcell.is-danger { background-color: var(--color-surface); background-image: linear-gradient(var(--color-danger-soft), var(--color-danger-soft)); }
+.lampcell.is-warn { background-color: var(--color-surface); background-image: linear-gradient(var(--color-warning-soft), var(--color-warning-soft)); }
+/* 带底色的格子里，次灰字会掉到 4.5:1 以下：编号和单位换成同语义的字色 */
+.lampcell.is-danger .lampcell-code, .lampcell.is-danger .lampcell-reading .unit, .lampcell.is-danger .lampcell-reading .muted { color: var(--color-danger-text); }
+.lampcell.is-warn .lampcell-code, .lampcell.is-warn .lampcell-reading .unit { color: var(--color-warning-text); }
+
+/* ── 13. 数据表：通道参数 ─────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; border: var(--rule-thin) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); }
+.table { width: 100%; border-collapse: collapse; font: var(--weight-regular) var(--text-md) / var(--leading-snug) var(--font-sans); }
+.table caption { caption-side: top; padding: var(--space-4) var(--space-4) var(--space-3); text-align: left; font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-sans); letter-spacing: var(--tracking-wide); }
+.table th { height: 40px; padding: 0 var(--space-3); background: var(--color-surface-2); box-shadow: inset 0 -2px 0 var(--color-line-strong); font: var(--weight-semibold) var(--text-xs) / 1.3 var(--font-sans); letter-spacing: var(--tracking-label); text-align: left; color: var(--color-muted); white-space: nowrap; }
+.table td { height: 52px; padding: var(--space-2) var(--space-3); border-bottom: var(--rule-thin) solid var(--color-line); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover td { background: var(--color-surface-2); }
+.table .num, .table th.num { text-align: right; }
+.table td.num { font-size: var(--text-lg); }
+.table td .ledbar { min-width: 96px; }
+.table tr.is-warn td:first-child { box-shadow: inset var(--rule-thick) 0 0 var(--color-warning-fill); }
+.table tr.is-warn td { background: var(--color-warning-soft); }
+.table-note { padding: var(--space-3) var(--space-4); border-top: var(--rule-thin) solid var(--color-line); font: var(--weight-regular) var(--text-sm) / 1.5 var(--font-sans); color: var(--color-muted); }
+
+/* ── 14. 表单 ─────────────────────────────────────────────────────────────── */
+.field { display: grid; gap: var(--space-2); }
+.field > label, .field > .label { color: var(--color-text); text-transform: none; letter-spacing: var(--tracking-wide); font-size: var(--text-sm); }
+.opt { color: var(--color-muted); font-weight: var(--weight-regular); }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+.span-2 { grid-column: 1 / -1; }
+
+.input, .select, .textarea { display: block; width: 100%; height: var(--control); padding: 0 var(--space-3); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); color: var(--color-text); font: var(--weight-medium) var(--text-lg) / 1.3 var(--font-sans); font-variant-numeric: var(--numeric); transition: border-color var(--dur) var(--ease); }
+.textarea { height: auto; min-height: 96px; padding: var(--space-3); resize: vertical; line-height: var(--leading-normal); }
+.input::placeholder, .textarea::placeholder { color: var(--color-muted); opacity: 1; }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--color-muted); }
+.input:focus, .select:focus, .textarea:focus { outline: var(--rule-mid) solid var(--color-focus); outline-offset: 0; border-color: var(--color-primary); }
+.input:disabled, .select:disabled, .textarea:disabled { color: var(--color-muted); border-color: var(--color-line); }
+.input.is-error, .select.is-error, .textarea.is-error { border-color: var(--color-danger-fill); }
+.input.is-ok { border-color: var(--color-success-fill); }
+.select { padding-right: 40px; appearance: none; cursor: pointer; }
+.select-wrap { position: relative; }
+.select-wrap > .ico { position: absolute; right: var(--space-3); top: 50%; margin-top: -8px; pointer-events: none; color: var(--color-muted); }
+.hint { font: var(--weight-regular) var(--text-sm) / 1.5 var(--font-sans); color: var(--color-muted); }
+.hint.is-error { color: var(--color-danger-text); }
+.hint.is-ok { color: var(--color-success-text); }
+
+/* 输入框右侧带单位角标 */
+.input-group { display: flex; align-items: stretch; height: var(--control); }
+.input-group > .input { flex: 1; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.input-group > .input-suffix { display: inline-flex; align-items: center; padding: 0 var(--space-3); margin-left: 3px; border: var(--rule-thin) solid var(--color-line-strong); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--color-surface-2); color: var(--color-muted); font: var(--weight-semibold) var(--text-sm) / 1 var(--font-sans); letter-spacing: var(--tracking-wide); }
+
+/* 勾选框、单选：方形的自锁键。选中 = 整块点亮，不画同心圆环 */
+.check, .radio { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-sm); cursor: pointer; user-select: none; font: var(--weight-medium) var(--text-md) / 1.3 var(--font-sans); }
+.check > input, .radio > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.check > i, .radio > i { position: relative; flex: none; width: 22px; height: 22px; border: var(--rule-mid) solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.check > input:checked + i, .radio > input:checked + i { border-color: var(--color-primary-edge); background: var(--color-primary); box-shadow: inset 0 0 0 2px var(--color-primary), 0 0 6px color-mix(in srgb, var(--color-primary) 35%, transparent); }
+.check > input:checked + i::after { content: ""; position: absolute; left: 5px; top: 4px; width: 8px; height: 4px; border: solid var(--color-primary-ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.radio > input:checked + i::after { content: ""; position: absolute; left: 7px; top: 7px; width: 8px; height: 8px; background: var(--color-primary-ink); }
+.check > input:focus-visible + i, .radio > input:focus-visible + i { outline: var(--rule-mid) solid var(--color-focus); outline-offset: 2px; }
+.check > input:disabled ~ * { color: var(--color-muted); cursor: not-allowed; }
+
+/* ── 15. 提示、轻提示、确认框、空状态、进度 ───────────────────────────────── */
+.notice { --ntc: var(--color-primary); --ntc-text: var(--color-primary-text); --ntc-soft: var(--color-primary-soft); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--rule-thin) solid var(--color-line-strong); border-left: 4px solid var(--ntc); border-radius: var(--radius-sm); background: var(--color-surface); }
+.notice-success { --ntc: var(--color-success-fill); --ntc-text: var(--color-success-text); --ntc-soft: var(--color-success-soft); }
+.notice-warning { --ntc: var(--color-warning-fill); --ntc-text: var(--color-warning-text); --ntc-soft: var(--color-warning-soft); }
+.notice-danger { --ntc: var(--color-danger-fill); --ntc-text: var(--color-danger-text); --ntc-soft: var(--color-danger-soft); }
+.notice-icon { display: grid; place-items: center; width: 24px; height: 24px; color: var(--ntc-text); }
+.notice-title { font: var(--weight-semibold) var(--text-md) / 1.4 var(--font-sans); }
+.notice-text { font: var(--weight-regular) var(--text-sm) / 1.5 var(--font-sans); color: var(--color-muted); }
+.notice .btn { align-self: center; }
+
+.toast { position: relative; z-index: var(--z-toast); display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control); padding: 0 var(--space-4); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-inverse); color: var(--color-inverse-ink); font: var(--weight-medium) var(--text-md) / 1.4 var(--font-sans); box-shadow: var(--shadow-pop); }
+.toast-danger { border-color: var(--color-danger-fill); }
+
+.dialog-scrim { display: grid; place-items: center; padding: var(--space-6); background: var(--color-overlay); }
+.dialog { position: relative; width: min(100%, 480px); border: var(--rule-thin) solid var(--color-line-strong); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-pop); }
+.dialog-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: var(--rule-thin) solid var(--color-line); }
+.dialog-head > .ico { color: var(--color-warning-text); }
+.dialog-title { font: var(--weight-semibold) var(--text-lg) / 1.3 var(--font-sans); }
+.dialog-body { padding: var(--space-5); font: var(--weight-regular) var(--text-md) / 1.6 var(--font-sans); }
+.dialog-body .kv { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); }
+.dialog-foot { display: flex; justify-content: flex-end; gap: var(--tap-gap); padding: var(--space-4) var(--space-5); border-top: var(--rule-thin) solid var(--color-line); border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-surface-2); }
+
+.empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-5); text-align: center; border: var(--rule-thin) dashed var(--color-line-strong); border-radius: var(--radius-md); }
+.empty-art { color: var(--color-dim); }
+.empty-title { font: var(--weight-semibold) var(--text-lg) / 1.3 var(--font-sans); }
+.empty-text { max-width: 36em; font: var(--weight-regular) var(--text-sm) / 1.6 var(--font-sans); color: var(--color-muted); }
+.empty .btn { margin-top: var(--space-2); }
+
+.progress { position: relative; height: 12px; border: var(--rule-thin) solid var(--color-edge-deep); border-radius: var(--radius-sm); background: var(--color-window); box-shadow: var(--shadow-recess); }
+.progress > i { display: block; width: var(--p, 50%); height: 100%; border-radius: 1px; background: var(--color-primary); background-image: repeating-linear-gradient(90deg, transparent 0 6px, var(--shade) 6px 7px); }
+.progress.is-warn > i { background-color: var(--color-warning-fill); }
+.progress.is-ok > i { background-color: var(--color-success-fill); }
+.progress-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+
+/* ── 16. 导航：顶栏、标签页 ───────────────────────────────────────────────── */
+.appbar { position: relative; z-index: var(--z-bar); display: flex; align-items: center; gap: var(--space-5); min-height: 60px; padding: 0 var(--space-5); border-bottom: var(--rule-thin) solid var(--color-line-strong); background: var(--color-surface); box-shadow: 0 1px 0 var(--shade-deep); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-text); font: var(--weight-bold) var(--text-lg) / 1 var(--font-sans); letter-spacing: 0.06em; text-decoration: none; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-primary-ink); }
+.brand small { margin-left: var(--space-1); font: var(--weight-medium) var(--text-xs) / 1 var(--font-sans); letter-spacing: var(--tracking-label); color: var(--color-muted); }
+.appbar-nav { display: flex; gap: 2px; min-width: 0; overflow-x: auto; }
+.appbar-nav a { display: inline-flex; align-items: center; height: var(--control-sm); padding: 0 var(--space-4); border-radius: var(--radius-sm); color: var(--color-muted); font: var(--weight-medium) var(--text-md) / 1 var(--font-sans); text-decoration: none; white-space: nowrap; }
+.appbar-nav a:hover { background: var(--color-surface-2); color: var(--color-text); }
+.appbar-nav a[aria-current="page"] { background: var(--color-surface-2); color: var(--color-text); box-shadow: inset 0 -2px 0 var(--color-primary); }
+.appbar-meta { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; }
+.clock { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--weight-bold) var(--text-lg) / 1 var(--font-num); font-variant-numeric: var(--numeric); }
+
+.tabs { display: flex; gap: 2px; border-bottom: var(--rule-mid) solid var(--color-line-strong); }
+.tab { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-sm) var(--radius-sm) 0 0; color: var(--color-muted); font: var(--weight-semibold) var(--text-md) / 1 var(--font-sans); text-decoration: none; white-space: nowrap; }
+.tab:hover { color: var(--color-text); background: var(--color-surface-2); }
+.tab[aria-selected="true"], .tab[aria-current="page"] { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 -2px 0 var(--color-primary); }
+.tab .badge { margin-left: var(--space-2); }
+
+/* ── 17. 趋势图：网格、安全带、限值线、主线 ───────────────────────────────── */
+.chart { display: block; width: 100%; height: auto; }
+.chart-grid { stroke: var(--color-line); stroke-width: 1; }
+.chart-band { fill: var(--color-success-soft); }
+.chart-limit { stroke: var(--color-warning-fill); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart-trip { stroke: var(--color-danger-fill); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.chart-set { stroke: var(--color-primary-text); stroke-width: 1; stroke-dasharray: 2 3; }
+.chart-area { fill: var(--color-primary-soft); }
+.chart-line { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { fill: var(--color-text); stroke: var(--color-bg); stroke-width: 2; }
+.chart text { fill: var(--color-muted); font: var(--weight-medium) 12px var(--font-mono); }
+.chart .chart-val { fill: var(--color-primary-text); font: var(--weight-bold) 14px var(--font-num); }
+.chart .chart-warn { fill: var(--color-warning-text); }
+.chart .chart-danger { fill: var(--color-danger-text); }
+
+/* ── 18. 动效收敛 ─────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hmi *, .hmi *::before, .hmi *::after { animation: none !important; transition: none !important; }
+}
